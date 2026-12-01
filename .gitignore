@@ -6,6 +6,8 @@
 *.session-wal
 
 # Logs & Dynamic State
+logs/
+data/
 *.log
 last_digest_date.txt
 

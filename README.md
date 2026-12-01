@@ -28,11 +28,19 @@ It runs silently in the background of your operating system to handle live direc
 
 ```text
 NovaAssistant/
-├── nova_service.py       # Main background service (Listener + AI Digest + Scheduler)
-├── send_reply.py         # CLI reply tool for quick messaging
-├── .env.example          # Environment variables template
-├── .gitignore            # Security filters (blocks session keys, logs, and secrets)
-└── README.md             # Documentation
+├── src/
+│   ├── nova_service.py        # Main background service (Listener + AI Digest + Freelance Monitor)
+│   └── freelance_monitor.py   # Freelance order monitor
+├── cli/
+│   └── send_tg.py             # Smart CLI sender (Bot API / Userbot)
+├── config/
+│   └── freelance_sources.json # Freelance filter & source config
+├── data/                      # Local Telethon session & runtime state (ignored in git)
+├── logs/                      # Runtime & crash logs (ignored in git)
+├── assets/                    # Media assets
+├── .env.example               # Environment variables template
+├── .gitignore                 # Security filters (blocks session keys, logs, and secrets)
+└── README.md                  # Documentation
 ```
 
 ---
@@ -66,9 +74,9 @@ GEMINI_API_KEY=your_gemini_api_key
 ### 3. First-Time Authorization
 Run the service once in your terminal to complete Telegram SMS/app verification:
 ```bash
-python nova_service.py
+python src/nova_service.py
 ```
-This generates your local session file (`userbot_session.session`).
+This generates your local session file (`data/userbot_session.session`).
 
 ### 4. Background Startup (Windows)
 To run silently on Windows boot, add a launcher script to your Startup folder (`Win + R` -> `shell:startup`):
@@ -76,7 +84,7 @@ To run silently on Windows boot, add a launcher script to your Startup folder (`
 Set WshShell = CreateObject("WScript.Shell")
 WshShell.CurrentDirectory = "D:\Dev\Bots\Telegram\NovaAssistant"
 exe = chr(34) & "C:\Users\Admin\AppData\Local\Programs\Python\Python313\python.exe" & chr(34)
-arg = chr(34) & "D:\Dev\Bots\Telegram\NovaAssistant\nova_service.py" & chr(34)
+arg = chr(34) & "D:\Dev\Bots\Telegram\NovaAssistant\src\nova_service.py" & chr(34)
 WshShell.Run exe & " " & arg, 0, False
 ```
 

@@ -7,7 +7,8 @@ if sys.stdout is not None:
     except Exception:
         pass
 
-os.chdir(r'D:\Dev\Bots\Telegram\NovaAssistant')
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT_DIR)
 
 # Read .env if present
 if os.path.exists('.env'):
@@ -23,15 +24,17 @@ if os.path.exists('.env'):
 
 from telethon import TelegramClient, events, functions, types
 from google import genai
+from freelance_monitor import freelance_scheduler_loop
 
 API_ID = int(os.environ.get('TG_API_ID', '0'))
 API_HASH = os.environ.get('TG_API_HASH', '')
 CHANNEL_ID = int(os.environ.get('TG_STORAGE_CHANNEL_ID', '0'))
 DIGEST_TOPIC_ID = int(os.environ.get('TG_DIGEST_TOPIC_ID', '37'))
-LOG_FILE = r'D:\Dev\Bots\Telegram\NovaAssistant\live_events.log'
-STATE_FILE = r'D:\Dev\Bots\Telegram\NovaAssistant\last_digest_date.txt'
+LOG_FILE = os.path.join(ROOT_DIR, 'logs', 'live_events.log')
+STATE_FILE = os.path.join(ROOT_DIR, 'data', 'last_digest_date.txt')
+SESSION_PATH = os.path.join(ROOT_DIR, 'data', 'userbot_session')
 
-client = TelegramClient('userbot_session', API_ID, API_HASH)
+client = TelegramClient(SESSION_PATH, API_ID, API_HASH)
 
 def log_event(text):
     timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -270,6 +273,7 @@ async def scheduler_loop():
 async def main():
     log_event("NovaAssistant Service started. Live listener & Scheduler active.")
     asyncio.create_task(scheduler_loop())
+    asyncio.create_task(freelance_scheduler_loop(client, log_event))
     await client.run_until_disconnected()
 
 if __name__ == '__main__':
@@ -278,5 +282,6 @@ if __name__ == '__main__':
             client.loop.run_until_complete(main())
     except Exception as e:
         import traceback
-        with open(r'D:\Dev\Bots\Telegram\NovaAssistant\crash.log', 'w', encoding='utf-8') as f_crash:
+        crash_path = os.path.join(ROOT_DIR, 'logs', 'crash.log')
+        with open(crash_path, 'w', encoding='utf-8') as f_crash:
             traceback.print_exc(file=f_crash)

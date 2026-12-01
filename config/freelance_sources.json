@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "interval_minutes": 10,
+  "folder_names": [
+    "Freelance",
+    "Фріланс",
+    "Фриланс",
+    "Робота",
+    "Работа",
+    "Замовлення",
+    "Заказы"
+  ],
+  "folder_id": null,
+  "chats": [],
+  "exclude_chats": [],
+  "forward_to_saved": false,
+  "send_via_bot_dm": true,
+  "max_post_age_minutes": 30,
+  "fetch_limit": 15,
+  "max_notifications_per_cycle": 5,
+  "require_intent_keyword": true
+}

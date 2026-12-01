@@ -7,7 +7,10 @@ if sys.stdout is not None:
     except Exception:
         pass
 
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT_DIR)
+SESSION_BASE = os.path.join(ROOT_DIR, 'data', 'userbot_session')
+TEMP_SESSION_BASE = os.path.join(ROOT_DIR, 'data', 'userbot_cli')
 
 # Load .env
 if os.path.exists('.env'):
@@ -162,15 +165,16 @@ def send_via_userbot(target, text, topic=None, pin=False, file_path=None):
         tgt = int(tgt)
         
     use_temp = False
-    temp_file = 'userbot_cli.session'
+    temp_file = TEMP_SESSION_BASE + '.session'
+    main_session_file = SESSION_BASE + '.session'
     try:
-        client = TelegramClient('userbot_session', API_ID, API_HASH)
+        client = TelegramClient(SESSION_BASE, API_ID, API_HASH)
         client.start()
     except Exception as e:
-        if 'locked' in str(e).lower() and os.path.exists('userbot_session.session'):
-            shutil.copy2('userbot_session.session', temp_file)
+        if 'locked' in str(e).lower() and os.path.exists(main_session_file):
+            shutil.copy2(main_session_file, temp_file)
             use_temp = True
-            client = TelegramClient('userbot_cli', API_ID, API_HASH)
+            client = TelegramClient(TEMP_SESSION_BASE, API_ID, API_HASH)
             client.start()
         else:
             raise
